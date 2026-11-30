@@ -1082,3 +1082,19 @@ img { max-width: 100%; }
 .rsv-ok__total strong { font-size: 18px; }
 .rsv-ok__aviso { width: 100%; margin-top: 8px; padding: 16px; border-radius: 8px; background: var(--ini-lila); color: #c0392b; font-size: 13px; }
 @media (max-width: 599px) { .rsv-resumen div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* Asistente: paso de pago de demostración (Figma "Web · Reserva · Pago de demostración") */
+.rsv-tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rsv-tarjeta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; border: 0; border-radius: 10px; background: var(--ini-lila); color: var(--ini-morado); font: inherit; text-align: left; cursor: pointer; }
+.rsv-tarjeta strong { font-size: 18px; }
+.rsv-tarjeta span { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.rsv-tarjeta span svg { width: 12px; height: 12px; }
+.rsv-tarjeta b { font-size: 15px; letter-spacing: .04em; }
+.rsv-tarjeta small { font-size: 9px; letter-spacing: .04em; text-transform: uppercase; }
+.rsv-tarjeta--sel { background: var(--ini-morado); color: #fff; }
+.rsv-agregar { padding: 10px 12px; border: 1px solid var(--ini-borde); border-radius: 6px; background: #fff; color: var(--ini-morado); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.rsv-demo { display: grid; gap: 8px; padding: 16px; border-radius: 8px; background: var(--ini-lila); }
+.rsv-demo strong { color: var(--ini-morado); font-size: 14px; }
+.rsv-demo p { color: var(--ini-gris); font-size: 13px; }
+@media (max-width: 599px) { .rsv-tarjetas { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 600px) { .rsv-pasos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
