@@ -4,6 +4,38 @@
 // colonia null = "ubicación por confirmar" y sin horario (en el diseño dicen "Consultar horario").
 export type NegocioEjemplo = { nombre: string; slug: string; categoria: string; subcategoria: string; descripcion: string | null; km: number; colonia: string | null };
 
+// Horario por día: 0 = domingo … 6 = sábado; null = cerrado
+type Horario = Record<number, [string, string] | null>;
+type ServicioEjemplo = { nombre: string; descripcion?: string; precio: number; minutos: number; modalidad?: 'local' | 'domicilio' | 'ambos'; indicaciones?: string };
+export type DetalleEjemplo = { acerca: string; horario: Horario; servicios: ServicioEjemplo[]; pagos: string[]; instruccionesPago: string; domicilio?: boolean };
+
+// Datos de las pantallas de detalle del diseño (servicios, precios, horario y formas de pago)
+export const DETALLES_EJEMPLO: Record<string, DetalleEjemplo> = {
+  'la-mesa-de-ana': {
+    acerca: 'Una mesa para compartir recetas de temporada, tortillas recién hechas y sabores de siempre. Ven a comer sin prisa; el equipo te ayuda con alergias y opciones vegetarianas antes de ordenar.',
+    horario: { 0: ['09:00', '18:00'], 1: null, 2: ['09:00', '22:00'], 3: ['09:00', '22:00'], 4: ['09:00', '22:00'], 5: ['09:00', '22:00'], 6: ['09:00', '22:00'] },
+    servicios: [
+      { nombre: 'Menú de la casa', descripcion: 'Entrada, plato fuerte y agua del día · por persona', precio: 260, minutos: 90 },
+      { nombre: 'Enchiladas de mole', descripcion: 'Tres piezas, arroz y frijoles de la casa', precio: 185, minutos: 90 },
+      { nombre: 'Desayuno mexicano', descripcion: 'Chilaquiles, café de olla y fruta · hasta las 13:00', precio: 195, minutos: 90 },
+    ],
+    pagos: ['efectivo', 'tarjeta', 'transferencia'],
+    instruccionesPago: 'Paga tu consumo al finalizar. Tarjetas de débito y crédito; efectivo o transferencia. Confirma el método al ordenar.',
+  },
+  'clinica-del-valle': {
+    acerca: 'Un espacio de escucha para tu consulta, revisión preventiva y seguimiento. La consulta incluye valoración general y orientación personalizada. Lleva tus estudios previos y una lista de medicamentos. No es un servicio de urgencias.',
+    horario: { 0: null, 1: ['09:00', '19:00'], 2: ['09:00', '19:00'], 3: ['09:00', '19:00'], 4: ['09:00', '19:00'], 5: ['09:00', '19:00'], 6: ['09:00', '14:00'] },
+    servicios: [
+      { nombre: 'Consulta de medicina general', descripcion: 'Valoración y orientación', precio: 500, minutos: 30 },
+      { nombre: 'Consulta de seguimiento', descripcion: 'Revisión de evolución y estudios', precio: 350, minutos: 20 },
+      { nombre: 'Consulta general a domicilio', descripcion: 'Incluye traslado en un radio de 5 km', precio: 750, minutos: 30, modalidad: 'domicilio', indicaciones: 'La pertinencia de la visita a domicilio se valida antes de confirmar.' },
+    ],
+    pagos: ['efectivo', 'tarjeta', 'transferencia'],
+    instruccionesPago: 'Pago al terminar la consulta. Efectivo, débito, crédito o transferencia. Solicita los datos de facturación al equipo.',
+    domicilio: true,
+  },
+};
+
 export const NEGOCIOS_EJEMPLO: NegocioEjemplo[] = [
   { nombre: 'La Mesa de Ana', slug: 'la-mesa-de-ana', categoria: 'restaurantes', subcategoria: 'Mexicana', descripcion: 'Cocina de casa, ingredientes frescos y tradición mexicana.', km: 0.8, colonia: 'Centro' },
   { nombre: 'El Rincón de Mina', slug: 'el-rincon-de-mina', categoria: 'restaurantes', subcategoria: 'Internacional', descripcion: 'Sabores del mundo en un espacio para compartir.', km: 1.2, colonia: 'Guillermina' },

@@ -3,9 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { CategoriasService } from '../../base/categorias.service';
 import { NegocioVistaService, VistaNegocio } from '../../base/negocio-vista.service';
-import { DetalleNegocio, DireccionNegocio, EventoContacto, HorarioNegocio, Negocio, NegocioCategoria, VisitaNegocio } from '../../entidades';
+import { DetalleNegocio, DireccionNegocio, EventoContacto, HorarioNegocio, Negocio, NegocioCategoria, Servicio, VisitaNegocio } from '../../entidades';
 import { slugNegocio } from '../auth/auth.service';
-import { CENTRO, NEGOCIOS_EJEMPLO } from './negocios.seed';
+import { CENTRO, DETALLES_EJEMPLO, NEGOCIOS_EJEMPLO } from './negocios.seed';
 
 const img = (n: number) => `https://picsum.photos/seed/divika${n}/300/400`;
 
@@ -36,8 +36,13 @@ export class NegociosService implements OnModuleInit {
     await this.cats.listo();
     const total = await this.repo.count();
     const ejemplos = await this.repo.count({ where: { source: 'precargado' } });
-    const alDia = await this.repo.existsBy({ slug: NEGOCIOS_EJEMPLO[0].slug, source: 'precargado' });
-    if (alDia || (total > 0 && ejemplos === 0)) return;
+    // "Al día" = ya están los ejemplos del diseño con sus servicios (si cambian los datos, se vuelven a cargar)
+    const [{ n: alDia }] = await this.ds.query(
+      `SELECT count(*)::int AS n FROM services s JOIN businesses b ON b.id = s.business_id WHERE b.source = 'precargado' AND b.slug = $1`,
+      [Object.keys(DETALLES_EJEMPLO)[0]],
+    );
+    const esperados = DETALLES_EJEMPLO[Object.keys(DETALLES_EJEMPLO)[0]].servicios.length;
+    if (alDia === esperados || (total > 0 && ejemplos === 0)) return;
     const horario = [
       [0, null, null, true], [1, '09:00', '19:00', false], [2, '09:00', '19:00', false], [3, '09:00', '19:00', false],
       [4, '09:00', '19:00', false], [5, '09:00', '19:00', false], [6, '10:00', '15:00', false],
@@ -60,8 +65,18 @@ export class NegociosService implements OnModuleInit {
           businessId: n.id, street: 'Dirección por confirmar', neighborhood: e.colonia, city: 'Durango', state: 'Durango', postalCode: '34000',
           location: { type: 'Point', coordinates: [lng, lat] },
         });
-        if (e.colonia) await m.insert(HorarioNegocio, horario.map(([weekday, openTime, closeTime, isClosed]) => ({ businessId: n.id, weekday, openTime, closeTime, isClosed })));
-        await m.insert(DetalleNegocio, { businessId: n.id, locationConfirmed: false });
+        const d = DETALLES_EJEMPLO[e.slug];
+        if (d) {
+          await m.insert(HorarioNegocio, [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ businessId: n.id, weekday, openTime: d.horario[weekday]?.[0] ?? null, closeTime: d.horario[weekday]?.[1] ?? null, isClosed: !d.horario[weekday] })));
+          await m.insert(Servicio, d.servicios.map((sv) => ({
+            businessId: n.id, name: sv.nombre, description: sv.descripcion ?? null, price: sv.precio, durationMin: sv.minutos, category: e.subcategoria, modality: sv.modalidad ?? 'local', instructions: sv.indicaciones ?? null,
+          })));
+        } else if (e.colonia) {
+          await m.insert(HorarioNegocio, horario.map(([weekday, openTime, closeTime, isClosed]) => ({ businessId: n.id, weekday, openTime, closeTime, isClosed })));
+        }
+        await m.insert(DetalleNegocio, {
+          businessId: n.id, locationConfirmed: false, description: d?.acerca ?? null, paymentMethods: d?.pagos ?? null, paymentInstructions: d?.instruccionesPago ?? null, homeService: !!d?.domicilio,
+        });
       }
       // Subcategorías que ya no están en el catálogo y nadie usa
       await m.query(`DELETE FROM categories c WHERE c.parent_id IS NOT NULL AND NOT (c.slug = ANY($1)) AND NOT EXISTS (SELECT 1 FROM business_categories bc WHERE bc.category_id = c.id)`, [this.cats.slugsSubcategorias()]);
