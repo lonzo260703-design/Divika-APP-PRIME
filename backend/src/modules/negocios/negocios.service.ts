@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { CategoriasService } from '../../base/categorias.service';
 import { NegocioVistaService, VistaNegocio } from '../../base/negocio-vista.service';
-import { DetalleNegocio, DireccionNegocio, EventoContacto, HorarioNegocio, Negocio, NegocioCategoria, Servicio, VisitaNegocio } from '../../entidades';
+import { DetalleNegocio, DireccionNegocio, EventoContacto, FotoNegocio, HorarioNegocio, Negocio, NegocioCategoria, Servicio, VisitaNegocio } from '../../entidades';
 import { slugNegocio } from '../auth/auth.service';
 import { CENTRO, DETALLES_EJEMPLO, NEGOCIOS_EJEMPLO } from './negocios.seed';
 
@@ -38,10 +38,9 @@ export class NegociosService implements OnModuleInit {
     const ejemplos = await this.repo.count({ where: { source: 'precargado' } });
     // "Al día" = ya están los ejemplos del diseño con sus servicios (si cambian los datos, se vuelven a cargar)
     const [{ n: alDia }] = await this.ds.query(
-      `SELECT count(*)::int AS n FROM services s JOIN businesses b ON b.id = s.business_id WHERE b.source = 'precargado' AND b.slug = $1`,
-      [Object.keys(DETALLES_EJEMPLO)[0]],
+      `SELECT count(*)::int AS n FROM services s JOIN businesses b ON b.id = s.business_id WHERE b.source = 'precargado'`,
     );
-    const esperados = DETALLES_EJEMPLO[Object.keys(DETALLES_EJEMPLO)[0]].servicios.length;
+    const esperados = Object.values(DETALLES_EJEMPLO).reduce((t, d) => t + d.servicios.length, 0);
     if (alDia === esperados || (total > 0 && ejemplos === 0)) return;
     const horario = [
       [0, null, null, true], [1, '09:00', '19:00', false], [2, '09:00', '19:00', false], [3, '09:00', '19:00', false],
@@ -57,7 +56,7 @@ export class NegociosService implements OnModuleInit {
         // Número de ejemplo que no existe (la central 000 no se asigna): así nadie llama a un teléfono real
         const tel = `6180000${String(i + 1).padStart(3, '0')}`;
         const n = await m.save(
-          m.create(Negocio, { tradeName: e.nombre, slug: e.slug, shortDescription: e.descripcion, phonePublic: tel, whatsapp: tel, coverUrl: `/ejemplos/${e.slug}.jpg`, status: 'verificado', source: 'precargado' }),
+          m.create(Negocio, { tradeName: e.nombre, slug: e.slug, shortDescription: e.descripcion, phonePublic: tel, whatsapp: tel, coverUrl: DETALLES_EJEMPLO[e.slug]?.galeria ? `/ejemplos/${e.slug}-1.jpg` : `/ejemplos/${e.slug}.jpg`, status: 'verificado', source: 'precargado' }),
         );
         const { principal, sub } = this.cats.ids(e.categoria, e.subcategoria);
         await m.insert(NegocioCategoria, [{ businessId: n.id, categoryId: principal, isPrimary: true }, ...(sub ? [{ businessId: n.id, categoryId: sub, isPrimary: false }] : [])]);
@@ -69,8 +68,9 @@ export class NegociosService implements OnModuleInit {
         if (d) {
           await m.insert(HorarioNegocio, [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ businessId: n.id, weekday, openTime: d.horario[weekday]?.[0] ?? null, closeTime: d.horario[weekday]?.[1] ?? null, isClosed: !d.horario[weekday] })));
           await m.insert(Servicio, d.servicios.map((sv) => ({
-            businessId: n.id, name: sv.nombre, description: sv.descripcion ?? null, price: sv.precio, durationMin: sv.minutos, category: e.subcategoria, modality: sv.modalidad ?? 'local', instructions: sv.indicaciones ?? null,
+            businessId: n.id, name: sv.nombre, description: sv.descripcion ?? null, price: sv.precio, durationMin: sv.minutos, category: e.subcategoria, modality: sv.modalidad ?? 'local', travelFee: sv.traslado ?? null, instructions: sv.indicaciones ?? null,
           })));
+          if (d.galeria) await m.insert(FotoNegocio, [2, 3].map((k, position) => ({ businessId: n.id, url: `/ejemplos/${e.slug}-${k}.jpg`, type: 'galeria' as const, position })));
         } else if (e.colonia) {
           await m.insert(HorarioNegocio, horario.map(([weekday, openTime, closeTime, isClosed]) => ({ businessId: n.id, weekday, openTime, closeTime, isClosed })));
         }

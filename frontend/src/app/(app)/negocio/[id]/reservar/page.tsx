@@ -16,7 +16,7 @@ import type { Cita, NegocioDetalle, OfertaDia, Servicio } from '@/types';
 // "Web · Reserva": asistente paso a paso (diseño de Figma). Divika no cobra, así que no hay paso de pago:
 // la forma de pago preferida se indica y se acuerda con el negocio.
 const PASOS = ['Fecha y hora', 'Personas', 'Resumen', 'Confirmación'];
-const TITULOS = ['Elige fecha y hora', '¿Cuántas personas?', 'Revisa tu solicitud', 'Solicitud enviada'];
+const TITULOS = ['Elige fecha y hora', '¿Para cuántas personas?', 'Revisa tu reservación', 'Tu solicitud fue enviada'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 // "14 de noviembre de 2026"
 const fechaCompleta = (f: string) => { const d = new Date(`${f}T00:00`); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
@@ -70,6 +70,7 @@ export default function ReservarPage() {
   const pagos = negocio.metodosPago ?? [];
   const listoPaso1 = (servicios.length === 0 || !!servicio) && !!fecha && !!hora;
   const listoPaso2 = !aDomicilio || !!direccion.trim();
+  const total = servicio && servicio.precio != null ? `${pesos(servicio.precio + traslado)} MXN` : 'A consultar';
 
   async function enviar() {
     setError(''); setEnviando(true);
@@ -150,15 +151,21 @@ export default function ReservarPage() {
 
             {paso === 1 && (
               <>
-                <p className="rsv-sub">Así el negocio puede prepararse para recibirte.</p>
-                <div className="rsv-contador" role="group" aria-label="Personas">
+                <h2 className="rsv-panel__titulo">Comparte un buen momento en {negocio.nombre}.</h2>
+                <p className="rsv-sub">Selecciona el número de personas para tu reservación.</p>
+                <div className="rsv-personas" role="group" aria-label="Personas">
                   <button type="button" aria-label="Una persona menos" disabled={personas <= 1} onClick={() => setPersonas((n) => n - 1)}>−</button>
-                  <strong>{personas} {personas === 1 ? 'persona' : 'personas'}</strong>
+                  <div><strong>{personas}</strong><span>{personas === 1 ? 'persona' : 'personas'}</span></div>
                   <button type="button" aria-label="Una persona más" disabled={personas >= 20} onClick={() => setPersonas((n) => n + 1)}>+</button>
+                </div>
+                <div className="rsv-caja">
+                  <div><span>{servicio ? servicio.nombre : 'Precio'}</span><strong>{servicio ? `${pesos(servicio.precio)} MXN` : 'Lo indica el negocio'}</strong></div>
+                  <div><span>{personas} {personas === 1 ? 'persona' : 'personas'}{aDomicilio ? ' · a domicilio' : ''}</span>{traslado > 0 && <span>Traslado {pesos(traslado)} MXN</span>}</div>
+                  <div className="rsv-caja__total"><span>Total estimado</span><strong>{total}</strong></div>
                 </div>
                 {aDomicilio && <label className="wa-campo">Tu dirección<input value={direccion} maxLength={200} placeholder="Calle, número y colonia" onChange={(e) => setDireccion(e.target.value)} /></label>}
                 <label className="wa-campo">Notas para el negocio (opcional)
-                  <textarea rows={3} maxLength={300} value={notas} placeholder="Ej. una ocasión especial o algo que deban saber" onChange={(e) => setNotas(e.target.value)} />
+                  <textarea rows={2} maxLength={300} value={notas} placeholder="Ej. una ocasión especial o algo que deban saber" onChange={(e) => setNotas(e.target.value)} />
                 </label>
                 {pagos.length > 0 && (
                   <label className="wa-campo">Forma de pago preferida (opcional)
@@ -174,27 +181,32 @@ export default function ReservarPage() {
 
             {paso === 2 && (
               <>
-                <p className="rsv-sub">Confirma los datos antes de enviarla al negocio.</p>
-                <dl className="rsv-datos">
-                  <div><dt>Negocio</dt><dd>{negocio.nombre}</dd></div>
-                  {servicio && <div><dt>Servicio</dt><dd>{servicio.nombre}</dd></div>}
-                  <div><dt>Fecha y hora</dt><dd>{fechaCompleta(fecha)} · {hora} h</dd></div>
-                  <div><dt>Personas</dt><dd>{personas}</dd></div>
-                  <div><dt>Lugar</dt><dd>{aDomicilio ? `A domicilio: ${direccion.trim()}` : negocio.direccion}</dd></div>
+                <h2 className="rsv-panel__titulo">Todos los detalles, antes de continuar</h2>
+                <dl className="rsv-resumen">
+                  <div><dt>Fecha seleccionada</dt><dd>{fechaCompleta(fecha)}</dd></div>
+                  <div><dt>Hora</dt><dd>{hora} h · Hora local</dd></div>
+                  <div><dt>Cantidad de personas</dt><dd>{personas} {personas === 1 ? 'persona' : 'personas'}</dd></div>
+                  {servicio && <div><dt>{servicio.nombre}</dt><dd>{pesos(servicio.precio)} MXN</dd></div>}
+                  <div><dt>{aDomicilio ? 'Traslado a domicilio' : 'Cargos adicionales'}</dt><dd>{pesos(traslado)} MXN</dd></div>
+                  {aDomicilio && <div><dt>Dirección</dt><dd>{direccion.trim()}</dd></div>}
                   {notas.trim() && <div><dt>Notas</dt><dd>{notas.trim()}</dd></div>}
-                  <div><dt>Pago</dt><dd>{metodo ? `${NOMBRE_PAGO[metodo] ?? metodo}, directamente con el negocio` : 'Se acuerda con el negocio'}</dd></div>
+                  <div><dt>Pago</dt><dd>{metodo ? `${NOMBRE_PAGO[metodo] ?? metodo}, con el negocio` : 'Se acuerda con el negocio'}</dd></div>
+                  <div className="rsv-resumen__total"><dt>Total estimado</dt><dd>{total}</dd></div>
                 </dl>
-                <p className="rsv-nota">Divika no cobra ni guarda datos de tarjetas. Aún no es una reserva confirmada: el negocio la revisará.</p>
+                <p className="rsv-aviso">Divika no cobra: el pago se acuerda con el negocio. Aún no es una reserva confirmada; el negocio la revisará.</p>
                 {error && <p className="form__error">{error}</p>}
               </>
             )}
 
             {paso === 3 && cita && (
               <div className="rsv-ok">
-                <span className="wa-reserva__check"><IconCheck /></span>
-                <h2>¡Listo!</h2>
-                <p>{fechaCompleta(cita.fecha)} · {cita.hora} h{servicio ? ` · ${servicio.nombre}` : ''}</p>
-                <p className="rsv-nota">{negocio.nombre} revisará tu solicitud y te responderá. Te avisaremos en tus notificaciones.</p>
+                <span className="rsv-ok__check"><IconCheck /></span>
+                <h2 className="rsv-panel__titulo">Solicitud enviada</h2>
+                <p className="rsv-nota">Número de solicitud</p>
+                <strong className="rsv-ok__folio">{cita.id.slice(0, 8).toUpperCase()}</strong>
+                <p className="rsv-ok__datos">{negocio.nombre} · {fechaCompleta(cita.fecha)}<br />{cita.hora} h · {personas} {personas === 1 ? 'persona' : 'personas'}</p>
+                <p className="rsv-ok__total"><span>Total estimado · se paga en el negocio</span><strong>{total}</strong></p>
+                <p className="rsv-ok__aviso">{negocio.nombre} revisará tu solicitud y te responderá. No se realizó ningún cobro.</p>
               </div>
             )}
           </section>
@@ -206,8 +218,8 @@ export default function ReservarPage() {
             {paso === 2 && <button type="button" className="rsv-btn" disabled={enviando} onClick={enviar}>{enviando ? 'Enviando…' : <>{t.boton} <span aria-hidden>→</span></>}</button>}
             {paso === 3 && (
               <>
-                <Link href={`/negocio/${negocio.id}`} className="rsv-btn-borde"><span aria-hidden>←</span> Volver al negocio</Link>
-                <Link href="/reservaciones" className="rsv-btn">Ver mis reservas <span aria-hidden>→</span></Link>
+                <Link href="/home" className="rsv-btn-borde">Volver al inicio</Link>
+                <Link href="/reservaciones" className="rsv-btn">Ver mi reservación</Link>
               </>
             )}
           </div>
@@ -227,7 +239,7 @@ export default function ReservarPage() {
             {traslado > 0 && <div><span>Traslado</span><span>{pesos(traslado)}</span></div>}
           </div>
           <p className="rsv-lado__etiqueta">Total estimado</p>
-          <strong className="rsv-lado__total">{servicio && servicio.precio != null ? `${pesos(servicio.precio + traslado)} MXN` : 'A consultar'}</strong>
+          <strong className="rsv-lado__total">{total}</strong>
           <p className="rsv-lado__aviso">Divika no cobra · Se paga en el negocio</p>
         </aside>
       </div>

@@ -6,8 +6,9 @@ export type NegocioEjemplo = { nombre: string; slug: string; categoria: string; 
 
 // Horario por día: 0 = domingo … 6 = sábado; null = cerrado
 type Horario = Record<number, [string, string] | null>;
-type ServicioEjemplo = { nombre: string; descripcion?: string; precio: number; minutos: number; modalidad?: 'local' | 'domicilio' | 'ambos'; indicaciones?: string };
-export type DetalleEjemplo = { acerca: string; horario: Horario; servicios: ServicioEjemplo[]; pagos: string[]; instruccionesPago: string; domicilio?: boolean };
+type ServicioEjemplo = { nombre: string; descripcion?: string; precio: number; minutos: number; modalidad?: 'local' | 'domicilio' | 'ambos'; traslado?: number; indicaciones?: string };
+// galeria = hay fotos del detalle en ejemplos/<slug>-1.jpg (portada), -2.jpg y -3.jpg
+export type DetalleEjemplo = { acerca: string; horario: Horario; servicios: ServicioEjemplo[]; pagos: string[]; instruccionesPago: string; domicilio?: boolean; galeria?: boolean };
 
 // Datos de las pantallas de detalle del diseño (servicios, precios, horario y formas de pago)
 export const DETALLES_EJEMPLO: Record<string, DetalleEjemplo> = {
@@ -33,6 +34,82 @@ export const DETALLES_EJEMPLO: Record<string, DetalleEjemplo> = {
     pagos: ['efectivo', 'tarjeta', 'transferencia'],
     instruccionesPago: 'Pago al terminar la consulta. Efectivo, débito, crédito o transferencia. Solicita los datos de facturación al equipo.',
     domicilio: true,
+  },
+  'carpinteria-roble': {
+    acerca: 'Del primer boceto al último acabado, un oficio que cuida los detalles de tu hogar. La visita sirve para tomar medidas, revisar la pieza y preparar una cotización por escrito. Ningún trabajo adicional se realiza sin tu autorización.',
+    horario: { 0: null, 1: ['09:00', '18:00'], 2: ['09:00', '18:00'], 3: ['09:00', '18:00'], 4: ['09:00', '18:00'], 5: ['09:00', '18:00'], 6: ['09:00', '14:00'] },
+    servicios: [
+      { nombre: 'Visita de valoración y medidas', descripcion: 'Revisión en tu domicilio y cotización', precio: 300, minutos: 45, modalidad: 'domicilio', indicaciones: 'Traslado incluido hasta 5 km. Fuera del radio, el costo se acuerda antes de la visita.' },
+      { nombre: 'Ajuste de puerta o bisagras', descripcion: 'Precio desde · mano de obra por pieza · materiales aparte', precio: 450, minutos: 60, modalidad: 'domicilio' },
+      { nombre: 'Mueble a medida', descripcion: 'Precio desde · diseño y fabricación según medidas y madera', precio: 3500, minutos: 60, modalidad: 'domicilio' },
+    ],
+    pagos: ['efectivo', 'tarjeta', 'transferencia'],
+    instruccionesPago: 'La visita se paga al finalizar. Para fabricación: 50% de anticipo solo después de aceptar la cotización y 50% al entregar. Se aceptan tarjetas.',
+    domicilio: true,
+    galeria: true,
+  },
+  'cafe-magnolia': {
+    acerca: 'Granos mexicanos, métodos de extracción y pan del día en un espacio para hacer una pausa. Disfrútalo en nuestra barra o programa una entrega en el barrio. Puedes pedir leche vegetal y consultar los alérgenos antes de ordenar.',
+    horario: { 0: ['09:00', '18:00'], 1: ['08:00', '20:00'], 2: ['08:00', '20:00'], 3: ['08:00', '20:00'], 4: ['08:00', '20:00'], 5: ['08:00', '20:00'], 6: ['09:00', '20:00'] },
+    servicios: [
+      { nombre: 'Combo latte + croissant', descripcion: 'Latte de 355 ml y croissant de mantequilla', precio: 129, minutos: 30, modalidad: 'ambos', traslado: 35 },
+      { nombre: 'Café de filtro del día', descripcion: 'Origen mexicano · taza de 300 ml', precio: 65, minutos: 30, modalidad: 'ambos', traslado: 35 },
+      { nombre: 'Tostada de aguacate', descripcion: 'Pan de masa madre, aguacate y semillas', precio: 115, minutos: 30, modalidad: 'ambos', traslado: 35 },
+    ],
+    pagos: ['efectivo', 'tarjeta', 'transferencia'],
+    instruccionesPago: 'En local: efectivo, tarjeta o transferencia. En entrega: efectivo o transferencia acordada al aceptar el pedido. No se cobra desde esta solicitud.',
+    domicilio: true,
+    galeria: true,
+  },
+  'juan-mecanico': {
+    acerca: 'Revisamos tu auto contigo y explicamos lo que necesita antes de intervenir. El diagnóstico incluye lectura de códigos y revisión visual; recibirás un presupuesto separado de mano de obra y refacciones para autorizar cada reparación.',
+    horario: { 0: null, 1: ['09:00', '18:00'], 2: ['09:00', '18:00'], 3: ['09:00', '18:00'], 4: ['09:00', '18:00'], 5: ['09:00', '18:00'], 6: ['09:00', '14:00'] },
+    servicios: [
+      { nombre: 'Diagnóstico con escáner', descripcion: 'Lectura de códigos y revisión visual', precio: 450, minutos: 45, modalidad: 'ambos', traslado: 200, indicaciones: 'A domicilio: solo diagnóstico, hasta 3 km. Sin grúa ni asistencia de emergencia.' },
+      { nombre: 'Afinación básica', descripcion: 'Precio desde · mano de obra · 2 h aprox. · refacciones aparte', precio: 900, minutos: 120 },
+      { nombre: 'Cambio de aceite', descripcion: 'Mano de obra · aceite y filtro aparte', precio: 250, minutos: 45 },
+    ],
+    pagos: ['efectivo', 'tarjeta', 'transferencia'],
+    instruccionesPago: 'Efectivo, tarjetas y transferencia al terminar. Las refacciones especiales pueden requerir anticipo tras aprobar el presupuesto. Solicita comprobante.',
+    domicilio: true,
+    galeria: true,
+  },
+  'tecno-solucion': {
+    acerca: 'Dale una segunda vida a tu celular. Primero revisamos el equipo y te damos un presupuesto según marca, modelo y pieza disponible. Te explicamos el alcance de la reparación y la garantía por escrito antes de empezar. Respalda tus datos antes de traerlo.',
+    horario: { 0: null, 1: ['10:00', '19:00'], 2: ['10:00', '19:00'], 3: ['10:00', '19:00'], 4: ['10:00', '19:00'], 5: ['10:00', '19:00'], 6: ['10:00', '16:00'] },
+    servicios: [
+      { nombre: 'Diagnóstico de celular', descripcion: 'Revisión de fallas y presupuesto', precio: 150, minutos: 30 },
+      { nombre: 'Cambio de batería', descripcion: 'Precio desde · pieza y mano de obra según modelo', precio: 650, minutos: 60 },
+      { nombre: 'Cambio de pantalla', descripcion: 'Precio desde · pieza y mano de obra según modelo', precio: 1200, minutos: 90 },
+    ],
+    pagos: ['efectivo', 'tarjeta', 'transferencia'],
+    instruccionesPago: 'Efectivo, tarjetas y transferencia. Refacciones especiales: anticipo solo al aprobar el presupuesto. Pide tu folio de recepción y condiciones de garantía.',
+    galeria: true,
+  },
+  'estetica-violeta': {
+    acerca: 'Escuchamos tu idea y la adaptamos a tu cabello, tu rutina y tu ocasión. Conoce el salón o pide un peinado en casa. Para color, hacemos una valoración previa y acordamos el precio según largo, técnica y productos antes de comenzar.',
+    horario: { 0: ['10:00', '15:00'], 1: null, 2: ['10:00', '20:00'], 3: ['10:00', '20:00'], 4: ['10:00', '20:00'], 5: ['10:00', '20:00'], 6: ['09:00', '19:00'] },
+    servicios: [
+      { nombre: 'Corte y acabado', descripcion: 'Asesoría, lavado y secado · en salón', precio: 350, minutos: 60 },
+      { nombre: 'Peinado de ocasión', descripcion: 'Recogido o semirrecogido · sin lavado', precio: 650, minutos: 60, modalidad: 'ambos', traslado: 150, indicaciones: 'A domicilio hasta 3 km. Ten el cabello limpio y seco; se necesita un espacio con espejo y enchufe.' },
+      { nombre: 'Color de raíz', descripcion: 'Precio desde · valoración previa · en salón', precio: 850, minutos: 120 },
+    ],
+    pagos: ['efectivo', 'tarjeta', 'transferencia'],
+    instruccionesPago: 'En salón: efectivo, tarjetas y transferencia. A domicilio: efectivo o transferencia al finalizar. No pagues anticipos sin una cita aceptada.',
+    domicilio: true,
+    galeria: true,
+  },
+  'cine-avenida': {
+    acerca: 'Una sala de barrio para disfrutar la pantalla grande, con proyección digital, sonido envolvente y dulcería. Consulta la cartelera de ejemplo, elige función y solicita tus lugares. Llega 20 minutos antes para recoger tus boletos en taquilla.',
+    horario: { 0: ['12:00', '21:00'], 1: null, 2: ['13:00', '22:30'], 3: ['13:00', '22:30'], 4: ['13:00', '22:30'], 5: ['13:00', '22:30'], 6: ['12:00', '22:30'] },
+    servicios: [
+      { nombre: 'Un viaje extraordinario', descripcion: 'Aventura · A · doblada · 17:30 y 19:45 · por boleto', precio: 90, minutos: 105 },
+      { nombre: 'Luces de la ciudad', descripcion: 'Drama · B · subtitulada · 18:00 y 20:15 · por boleto', precio: 90, minutos: 110 },
+      { nombre: 'El bosque de los sueños', descripcion: 'Animación · AA · doblada · 14:00 y 16:00 · por boleto', precio: 75, minutos: 90 },
+    ],
+    pagos: ['efectivo', 'tarjeta', 'transferencia'],
+    instruccionesPago: 'Efectivo o tarjeta en taquilla. Transferencia solo después de aceptar la solicitud. Confirma el límite para recoger y pagar los boletos.',
+    galeria: true,
   },
 };
 

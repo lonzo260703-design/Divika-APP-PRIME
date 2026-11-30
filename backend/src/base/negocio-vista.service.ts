@@ -109,7 +109,7 @@ export class NegocioVistaService {
       const sub = mis.find((x) => !x.isPrimary);
       const c = calif.find((x: { business_id: string }) => x.business_id === n.id);
       const clics = (t: string) => contactos.find((x: { business_id: string; type: string }) => x.business_id === n.id && x.type === t)?.total ?? 0;
-      const galeria = fts.filter((f) => f.businessId === n.id).map((f) => f.url);
+      const galeria = fts.filter((f) => f.businessId === n.id).map((f) => urlPublica(f.url)!);
       const confirmada = !!det?.locationConfirmed && !!dir;
       const mostrarPago = det?.showPaymentOnProfile ?? true;
       return {
